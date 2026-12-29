@@ -82,9 +82,6 @@ jobs:
 
       - name: Assemble debug APK
         working-directory: android
-
-      - name: Assemble debug APK
-        working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
