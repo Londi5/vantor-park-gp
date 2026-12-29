@@ -54,7 +54,7 @@ jobs:
 
       - name: Sync www into Android project
         run: npx cap sync android
-             - name: Sync www into Android project
+      - name: Sync www into Android project
         run: npx cap sync android
 
       - name: Generate Android launcher icons
