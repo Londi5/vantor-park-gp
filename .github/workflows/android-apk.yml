@@ -54,6 +54,34 @@ jobs:
 
       - name: Sync www into Android project
         run: npx cap sync android
+             - name: Sync www into Android project
+        run: npx cap sync android
+
+      - name: Generate Android launcher icons
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+
+          src = Image.open("assets/icon.png").convert("RGBA")
+          res = Path("android/app/src/main/res")
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, px in sizes.items():
+              out_dir = res / folder
+              out_dir.mkdir(parents=True, exist_ok=True)
+              resized = src.resize((px, px), Image.Resampling.LANCZOS)
+              for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                  resized.save(out_dir / name)
+          PY
+
+      - name: Assemble debug APK
+        working-directory: android
 
       - name: Assemble debug APK
         working-directory: android
@@ -66,3 +94,4 @@ jobs:
         with:
           name: vantor-park-gp-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+  
