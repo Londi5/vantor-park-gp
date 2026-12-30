@@ -1375,7 +1375,30 @@ const blur={uniforms:{tDiffuse:{value:null},uSpeed:{value:0}},
    for(int i=0;i<10;i++)c+=texture2D(tDiffuse,vUv-d*k*float(i)/9.);gl_FragColor=c/10.;}`};
 let composer=null,bloom,blurPass;
 try{const rt=new THREE.WebGLRenderTarget(1,1,{type:R.extensions.has('EXT_color_buffer_float')||R.extensions.has('EXT_color_buffer_half_float')?THREE.HalfFloatType:THREE.UnsignedByteType,samples:4});
-  composer=new EffectComposer(R,rt);composer.addPass(new RenderPass(scene,cam));
+  composer=new 
+// Helper state
+let garageOrbitAngle = 0;
+
+function updateGarageCamera(camera, targetCar, dt) {
+  if (!window.VPG_GARAGE_ORBIT || !targetCar) return;
+
+  garageOrbitAngle += dt * 0.25; // slow cinematic orbit speed
+  const radius = 6.2;            // distance from car
+  const height = 2.1;            // camera height above asphalt
+
+  const tx = targetCar.position.x;
+  const ty = targetCar.position.y + 0.7;
+  const tz = targetCar.position.z;
+
+  camera.position.set(
+    tx + Math.cos(garageOrbitAngle) * radius,
+    ty + height,
+    tz + Math.sin(garageOrbitAngle) * radius
+  );
+  camera.lookAt(tx, ty, tz);
+}
+
+EffectComposer(R,rt);composer.addPass(new RenderPass(scene,cam));
   bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.42,.4,1.15);composer.addPass(bloom);
   blurPass=new ShaderPass(blur);composer.addPass(blurPass);composer.addPass(new OutputPass());}
 catch(e){composer=null;console.warn('Post-processing unavailable',e);}
