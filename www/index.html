@@ -1835,6 +1835,96 @@ applyWeather();
 clearTimeout(window.bootTimer);$('go').disabled=false;$('go').textContent='Start engine';
 R.setAnimationLoop(loop);
 $('view').addEventListener('webglcontextlost',e=>{e.preventDefault();say('Graphics reset by the device. Reload the page.',999);});
+<script>
+  (() => {
+    const menu = document.getElementById('garage-menu');
+    const settingsModal = document.getElementById('settings-modal');
+    const btnRace = document.getElementById('btn-race');
+    const btnResume = document.getElementById('btn-resume');
+
+    // Existing built-in controls in index.html
+    const legacyGoBtn = document.getElementById('go');      // Start button
+    const legacyQuality = document.getElementById('oQ');    // Graphics select (1=High, 0=Fast)
+
+    // 1. Toggle active highlight on chips & forward to game controls
+    document.querySelectorAll('.toggle-row').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+
+        row.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+
+        const group = row.closest('[data-group]')?.dataset.group;
+        const value = chip.dataset.value;
+
+        if (group === 'graphics' && legacyQuality) {
+          // Map Fast -> "0", Balanced/High -> "1"
+          legacyQuality.value = value === 'fast' ? '0' : '1';
+          legacyQuality.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        if (group === 'weather') {
+          // Save globally so your rain/sky code can read it
+          window.VPG_WEATHER = value; // 'dry' | 'rain' | 'heavy'
+          if (typeof window.setWeather === 'function') {
+            window.setWeather(value);
+          }
+        }
+
+        if (group === 'controls') {
+          window.VPG_CONTROLS = value; // 'buttons' | 'tilt' | 'drag'
+          if (typeof window.setControlMode === 'function') {
+            window.setControlMode(value);
+          }
+        }
+      });
+    });
+
+    // 2. Settings drawer
+    document.getElementById('btn-settings')?.addEventListener('click', () => {
+      settingsModal?.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-settings')?.addEventListener('click', () => {
+      settingsModal?.classList.add('hidden');
+    });
+
+    // 3. Mirror #go disabled/loading state onto the new RACE button
+    if (legacyGoBtn && btnRace) {
+      const syncGoState = () => {
+        const isLoading = legacyGoBtn.disabled;
+        btnRace.disabled = isLoading;
+        btnRace.textContent = isLoading ? 'LOADING...' : 'RACE';
+      };
+      syncGoState();
+      new MutationObserver(syncGoState).observe(legacyGoBtn, {
+        attributes: true,
+        childList: true,
+        subtree: true,
+        characterData: true
+      });
+    }
+
+    // 4. Start Race (triggers your existing #go button)
+    btnRace?.addEventListener('click', () => {
+      if (legacyGoBtn && !legacyGoBtn.disabled) {
+        menu?.classList.add('hidden');
+        window.VPG_GARAGE_ORBIT = false;
+        legacyGoBtn.click();
+      }
+    });
+
+    // 5. Resume button (for when you re-open menu mid-race)
+    btnResume?.addEventListener('click', () => {
+      menu?.classList.add('hidden');
+      window.VPG_GARAGE_ORBIT = false;
+    });
+
+    // Start with live garage orbit active
+    window.VPG_GARAGE_ORBIT = true;
+    window.VPG_WEATHER = 'dry';
+  })();
+</script>
 </script>
 
 </body></html>
