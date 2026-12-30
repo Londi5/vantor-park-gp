@@ -131,6 +131,85 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </style>
 </head>
 <body>
+<!-- Live Garage Menu Overlay -->
+<div id="garage-menu" class="garage-overlay">
+  <!-- Subtle dark vignette so text stays readable over any 3D lighting -->
+  <div class="garage-vignette"></div>
+
+  <!-- Top Row -->
+  <header class="garage-top">
+    <div class="brand-block">
+      <div class="brand-tag">SEASON 2026</div>
+      <h1 class="brand-title">VANTOR PARK <span>GP</span></h1>
+      <div class="best-lap-badge">
+        <span class="label">BEST LAP</span>
+        <span id="best-lap-value" class="value">--:--.---</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-car-prev" class="icon-btn" aria-label="Previous car">‹</button>
+      <div id="car-name-label" class="car-pill">VP-26 #01</div>
+      <button id="btn-car-next" class="icon-btn" aria-label="Next car">›</button>
+      <button id="btn-settings" class="pill-btn" type="button">SETTINGS</button>
+    </div>
+  </header>
+
+  <!-- Bottom Row -->
+  <footer class="garage-bottom">
+    <div class="quick-setup">
+      <!-- Weather Selector -->
+      <div class="setup-group" data-group="weather">
+        <span class="group-label">WEATHER</span>
+        <div class="toggle-row">
+          <button class="chip active" data-value="dry" type="button">Dry</button>
+          <button class="chip" data-value="rain" type="button">Rain</button>
+          <button class="chip" data-value="heavy" type="button">Heavy</button>
+        </div>
+      </div>
+
+      <!-- Graphics Selector -->
+      <div class="setup-group" data-group="graphics">
+        <span class="group-label">GRAPHICS</span>
+        <div class="toggle-row">
+          <button class="chip" data-value="fast" type="button">Fast</button>
+          <button class="chip active" data-value="balanced" type="button">Balanced</button>
+          <button class="chip" data-value="high" type="button">High</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-group">
+      <button id="btn-resume" class="secondary-cta hidden" type="button">RESUME</button>
+      <button id="btn-race" class="primary-cta" type="button">RACE</button>
+    </div>
+  </footer>
+</div>
+
+<!-- Compact Settings Drawer (Hidden by Default) -->
+<div id="settings-modal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>SETTINGS</h2>
+      <button id="btn-close-settings" class="icon-btn" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-row">
+        <span>Steering</span>
+        <div class="toggle-row" data-group="controls">
+          <button class="chip active" data-value="buttons" type="button">Buttons</button>
+          <button class="chip" data-value="tilt" type="button">Tilt</button>
+          <button class="chip" data-value="drag" type="button">Drag</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>Audio</span>
+        <input id="audio-volume" type="range" min="0" max="100" value="80" />
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="wrap">
 <canvas id="view"></canvas>
 <div id="flash"></div>
